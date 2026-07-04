@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>배정 입력 — 전례부 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/static/pretendard.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-season="spring">
+
+<div class="page admin-page">
+
+  <header class="poster-head">
+    <p class="top-line">전례부 관리</p>
+    <h1 class="main-line"><em>판서</em> 배정 입력</h1>
+  </header>
+
+  <div class="ribbon-row">
+    <div class="ribbon">사진 OCR → 붙여넣기 → 검증 → 시트 복사</div>
+  </div>
+
+  <section class="panel">
+    <h3>1. 대상 월 선택</h3>
+    <p class="hint">'N주' 표기는 이 달의 N번째 <b>토요일</b>로 변환됩니다.</p>
+    <div class="field-row">
+      <label class="field"><span>연도</span>
+        <input type="number" id="yearInput" min="2000" max="2100">
+      </label>
+      <label class="field"><span>월</span>
+        <select id="monthInput">
+          <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+          <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+          <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+          <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+        </select>
+      </label>
+    </div>
+    <p class="status-line" style="text-align:left;" id="rosterStatus">명단을 불러오는 중…</p>
+  </section>
+
+  <section class="panel">
+    <h3>2. 판서 텍스트 붙여넣기</h3>
+    <p class="hint">
+      칠판 사진에서 아이폰 라이브 텍스트/구글 렌즈로 복사한 텍스트를 붙여넣으세요.<br>
+      · 날짜는 <b>6/6</b> 또는 <b>1주</b> 형식 · 수정은 <b>연아-&gt;하윤</b> (뒤 이름 채택) ·
+      별명은 <b>※마마조이=정준서</b> · 결석은 <b>3·4주 하윤 결석</b>
+    </p>
+    <textarea id="boardInput" class="board-input" placeholder="예시)
+6/6
+해설 하윤
+독서 연아/지유
+보편 준서 서준
+2주
+지유
+윤도/서준
+윤서/하윤
+3·4주 하윤 결석"></textarea>
+    <div class="field-row" style="margin-top:12px;">
+      <button class="btn btn-primary" id="parseBtn" type="button">텍스트 분석하기</button>
+      <button class="btn btn-ghost" id="clearBtn" type="button">지우기</button>
+    </div>
+    <p class="status-line" style="text-align:left;" id="parseStatus"></p>
+    <div class="hidden" id="parseNotesWrap">
+      <ul class="parse-notes" id="parseNotes"></ul>
+    </div>
+  </section>
+
+  <div class="hidden" id="resultSection">
+
+    <section class="panel hidden" id="mappingSection">
+      <h3>3. 이름 연결</h3>
+      <p class="hint">명단에서 찾지 못한 이름입니다. 연결하면 브라우저에 저장돼 다음 달에도 자동 적용됩니다.</p>
+      <div id="mappingList"></div>
+    </section>
+
+    <section class="panel">
+      <h3>4. 미리보기 · 검증</h3>
+      <p class="warn-summary" id="warnSummary"></p>
+      <div class="preview-grid" id="previewGrid"></div>
+      <datalist id="rosterNames"></datalist>
+    </section>
+
+    <section class="panel">
+      <h3>5. 시트에 붙여넣기</h3>
+      <p class="hint">
+        아래 버튼으로 복사한 뒤, 구글시트 <b>배정 탭</b>에서 새 행의 "날짜" 셀을 선택하고 붙여넣으세요.<br>
+        열 순서: 날짜 · 해설 · 독서1 · 독서2 · 보편1 · 보편2 · 결석
+      </p>
+      <button class="btn btn-primary" id="copySheetBtn" type="button">시트용 표 복사</button>
+      <textarea class="tsv-fallback hidden" id="tsvFallback" readonly></textarea>
+    </section>
+
+  </div>
+
+  <a class="admin-link" href="index.html">← 배정표 보기</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/sheets.js"></script>
+<script src="js/validate.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
