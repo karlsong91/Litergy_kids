@@ -28,45 +28,30 @@ body[data-season="spring"]{
   --accent-deep: #4C6B2A;
   --deco: #B7C98F;
   --paper-tint: #FAF6E9;
+  --tint: #F1F3E3;
 }
 body[data-season="summer"]{
   --accent: #3E93A8;       /* 시원한 청록 (하늘·바다) */
   --accent-deep: #2B6B7D;
   --deco: #A9D6DD;
   --paper-tint: #F1F8F8;
+  --tint: #E9F5F6;
 }
 body[data-season="autumn"]{
   --accent: #C77B33;       /* 단풍 주황 */
   --accent-deep: #96591F;
   --deco: #E3B078;
   --paper-tint: #FBF3E6;
+  --tint: #FBEEDC;
 }
 body[data-season="winter"]{
   --accent: #5C7FA6;       /* 눈꽃 파랑 */
   --accent-deep: #3E5C7E;
   --deco: #B9CEE3;
   --paper-tint: #F4F6F9;
+  --tint: #EEF3F8;
 }
-body:not([data-season]){ --accent:#6F8F3F; --accent-deep:#4C6B2A; --deco:#B7C98F; --paper-tint:#FAF6E9; }
-
-/* ---------- 이미지 배경 모드 (config.js의 USE_IMAGE_BG=true일 때) ---------- */
-/* 스크롤이 길어도 장식이 화면에 유지되도록 고정 레이어(::before)에 배경을 깔아요.
-   (모바일 사파리의 background-attachment: fixed 문제 회피) */
-body.img-bg .branch{ display: none; } /* SVG 가지와 이미지 장식 중복 방지 */
-body.img-bg::before{
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--paper-tint);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
-}
-body.img-bg[data-season="spring"]::before{ background-image: url('bg-spring.webp'); }
-body.img-bg[data-season="summer"]::before{ background-image: url('bg-summer.webp'); }
-body.img-bg[data-season="autumn"]::before{ background-image: url('bg-autumn.webp'); }
-body.img-bg[data-season="winter"]::before{ background-image: url('bg-winter.webp'); }
+body:not([data-season]){ --accent:#6F8F3F; --accent-deep:#4C6B2A; --deco:#B7C98F; --paper-tint:#FAF6E9; --tint:#F1F3E3; }
 
 *{ box-sizing: border-box; }
 html, body{ margin: 0; padding: 0; }
@@ -85,6 +70,43 @@ body{
   padding: 28px 16px 48px;
   position: relative;
 }
+
+/* ---------- 이미지 저장용 캡처 박스 ---------- */
+/* 배경 이미지를 이 박스 자체에 붙여, 화면에 보이는 그대로가 곧 다운로드될 이미지가 됩니다
+   (다운로드 시점에 별도로 다시 그리지 않음). */
+.poster-capture{
+  background-color: var(--paper-tint);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 8px 6px 16px;
+}
+body.img-bg .poster-capture{
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+}
+body.img-bg .branch{ display: none; } /* SVG 가지와 이미지 장식 중복 방지 */
+body.img-bg[data-season="spring"] .poster-capture{ background-image: url('bg-spring.webp'); }
+body.img-bg[data-season="summer"] .poster-capture{ background-image: url('bg-summer.webp'); }
+body.img-bg[data-season="autumn"] .poster-capture{ background-image: url('bg-autumn.webp'); }
+body.img-bg[data-season="winter"] .poster-capture{ background-image: url('bg-winter.webp'); }
+
+.btn-download{
+  font-family: inherit;
+  font-size: 14px;
+  border: none;
+  background: var(--accent);
+  color: #FFFDF5;
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btn-download:hover{ background: var(--accent-deep); }
+.btn-download:disabled{ opacity: 0.6; cursor: default; }
 
 /* ---------- 헤더 (포스터 타이틀) ---------- */
 .poster-head{ text-align: center; position: relative; padding: 8px 0 4px; }
@@ -178,7 +200,7 @@ body{
   flex: 0 0 96px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px;
-  background: color-mix(in srgb, var(--deco) 18%, var(--card));
+  background: var(--tint);
   border-right: 1.5px solid var(--card-line);
   padding: 14px 6px;
 }
@@ -229,7 +251,7 @@ body{
 /* ---------- 하단 공지 ---------- */
 .notice-card{
   margin: 18px 0 0;
-  background: color-mix(in srgb, var(--deco) 22%, var(--card));
+  background: var(--tint);
   border: 1.5px solid var(--deco);
   border-radius: var(--radius-sm);
   padding: 12px 14px;

@@ -123,6 +123,39 @@ function sep(){
   return s;
 }
 
+// ---------- 이미지로 저장 ----------
+// 화면에 보이는 poster-capture 그대로를 캡처합니다 (배경은 CSS로 이미 고정 부착되어 있어
+// 다운로드 시점에 별도로 다시 그리지 않습니다).
+async function downloadImage(){
+  const btn = $('#downloadImgBtn');
+  if(typeof html2canvas === 'undefined'){
+    alert('이미지 생성 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침하고 다시 시도해 주세요.');
+    return;
+  }
+  const target = $('#posterCapture');
+  btn.disabled = true;
+  const originalLabel = btn.textContent;
+  btn.textContent = '이미지 생성 중…';
+
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#FAF6E9', useCORS: true });
+    const monthKey = state.months[state.monthIdx] || '배정표';
+    const link = document.createElement('a');
+    link.download = `전례부배정표_${monthKey.replace('-', '년')}월.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(err){
+    console.error(err);
+    alert('이미지 생성 중 문제가 발생했습니다: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
+}
+
+$('#downloadImgBtn').addEventListener('click', downloadImage);
+
 $('#prevMonth').addEventListener('click', () => { state.monthIdx--; render(); });
 $('#nextMonth').addEventListener('click', () => { state.monthIdx++; render(); });
 

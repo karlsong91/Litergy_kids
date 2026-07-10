@@ -8,50 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/static/pretendard.min.css">
 <link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
 
 <div class="page">
-
-  <header class="poster-head">
-    <!-- 계절 가지 장식 -->
-    <svg class="branch branch-left" viewBox="0 0 100 100" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
-        <path d="M14 88 C 30 60, 44 40, 70 16"/>
-        <path d="M34 62 C 26 54, 22 46, 24 36"/>
-        <path d="M48 46 C 56 40, 66 38, 74 40"/>
-      </g>
-      <g fill="currentColor">
-        <ellipse cx="24" cy="36" rx="6" ry="10" transform="rotate(-30 24 36)"/>
-        <ellipse cx="74" cy="40" rx="6" ry="10" transform="rotate(50 74 40)"/>
-        <ellipse cx="42" cy="52" rx="5" ry="9" transform="rotate(-60 42 52)"/>
-        <ellipse cx="60" cy="28" rx="5" ry="9" transform="rotate(20 60 28)"/>
-        <circle cx="70" cy="16" r="4"/>
-      </g>
-    </svg>
-    <svg class="branch branch-right" viewBox="0 0 100 100" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
-        <path d="M14 88 C 30 60, 44 40, 70 16"/>
-        <path d="M34 62 C 26 54, 22 46, 24 36"/>
-        <path d="M48 46 C 56 40, 66 38, 74 40"/>
-      </g>
-      <g fill="currentColor">
-        <ellipse cx="24" cy="36" rx="6" ry="10" transform="rotate(-30 24 36)"/>
-        <ellipse cx="74" cy="40" rx="6" ry="10" transform="rotate(50 74 40)"/>
-        <ellipse cx="42" cy="52" rx="5" ry="9" transform="rotate(-60 42 52)"/>
-        <ellipse cx="60" cy="28" rx="5" ry="9" transform="rotate(20 60 28)"/>
-        <circle cx="70" cy="16" r="4"/>
-      </g>
-    </svg>
-
-    <p class="top-line" id="titleTop">초등부 주일학교</p>
-    <h1 class="main-line" id="titleMain"><em>전례부</em> 봉사 배정표</h1>
-  </header>
-
-  <div class="ribbon-row">
-    <div class="ribbon" id="ribbonText">일시 : —</div>
-    <span class="season-badge" id="seasonBadge"></span>
-  </div>
 
   <div class="demo-banner hidden" id="demoBanner">
     지금은 <b>예시 데이터</b>로 표시 중이에요. config.js에 구글시트 URL을 설정하면 실제 배정이 표시됩니다.
@@ -59,18 +20,64 @@
 
   <nav class="month-nav" aria-label="월 이동">
     <button id="prevMonth" type="button">← 이전 달</button>
+    <button id="downloadImgBtn" class="btn-download" type="button">🖼 이미지로 저장</button>
     <button id="nextMonth" type="button">다음 달 →</button>
   </nav>
 
   <p class="status-line" id="loadStatus">배정표를 불러오는 중…</p>
 
-  <section class="schedule" id="scheduleList" aria-live="polite"></section>
+  <!-- 이 박스 안 내용만 이미지로 저장됩니다 -->
+  <div class="poster-capture" id="posterCapture">
 
-  <p class="notice-card hidden" id="noticeCard"></p>
+    <header class="poster-head">
+      <!-- 계절 가지 장식 -->
+      <svg class="branch branch-left" viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M14 88 C 30 60, 44 40, 70 16"/>
+          <path d="M34 62 C 26 54, 22 46, 24 36"/>
+          <path d="M48 46 C 56 40, 66 38, 74 40"/>
+        </g>
+        <g fill="currentColor">
+          <ellipse cx="24" cy="36" rx="6" ry="10" transform="rotate(-30 24 36)"/>
+          <ellipse cx="74" cy="40" rx="6" ry="10" transform="rotate(50 74 40)"/>
+          <ellipse cx="42" cy="52" rx="5" ry="9" transform="rotate(-60 42 52)"/>
+          <ellipse cx="60" cy="28" rx="5" ry="9" transform="rotate(20 60 28)"/>
+          <circle cx="70" cy="16" r="4"/>
+        </g>
+      </svg>
+      <svg class="branch branch-right" viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M14 88 C 30 60, 44 40, 70 16"/>
+          <path d="M34 62 C 26 54, 22 46, 24 36"/>
+          <path d="M48 46 C 56 40, 66 38, 74 40"/>
+        </g>
+        <g fill="currentColor">
+          <ellipse cx="24" cy="36" rx="6" ry="10" transform="rotate(-30 24 36)"/>
+          <ellipse cx="74" cy="40" rx="6" ry="10" transform="rotate(50 74 40)"/>
+          <ellipse cx="42" cy="52" rx="5" ry="9" transform="rotate(-60 42 52)"/>
+          <ellipse cx="60" cy="28" rx="5" ry="9" transform="rotate(20 60 28)"/>
+          <circle cx="70" cy="16" r="4"/>
+        </g>
+      </svg>
 
-  <div class="footer-card">
-    모두 함께 마음을 모아 전례에 <b>정성껏</b> 참여해요!<br>
-    예수님 안에서 기쁘고 감사한 봉사가 되길 바랍니다.
+      <p class="top-line" id="titleTop">초등부 주일학교</p>
+      <h1 class="main-line" id="titleMain"><em>전례부</em> 봉사 배정표</h1>
+    </header>
+
+    <div class="ribbon-row">
+      <div class="ribbon" id="ribbonText">일시 : —</div>
+      <span class="season-badge" id="seasonBadge"></span>
+    </div>
+
+    <section class="schedule" id="scheduleList" aria-live="polite"></section>
+
+    <p class="notice-card hidden" id="noticeCard"></p>
+
+    <div class="footer-card">
+      모두 함께 마음을 모아 전례에 <b>정성껏</b> 참여해요!<br>
+      예수님 안에서 기쁘고 감사한 봉사가 되길 바랍니다.
+    </div>
+
   </div>
 
   <a class="admin-link" href="admin.html">⚙ 배정 입력 (관리자)</a>
