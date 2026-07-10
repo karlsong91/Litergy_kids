@@ -208,6 +208,7 @@ body{
 .pos-haeseol{ background: var(--badge-haeseol-bg); color: var(--badge-haeseol-fg); }
 .pos-dokseo{ background: var(--badge-dokseo-bg); color: var(--badge-dokseo-fg); }
 .pos-bopyeon{ background: var(--badge-bopyeon-bg); color: var(--badge-bopyeon-fg); }
+.pos-absent{ background: #F1E7DC; color: #8A6D4E; }
 
 .pos-names{
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
@@ -218,15 +219,6 @@ body{
 .name-sep{ color: var(--card-line); }
 .name-chip{ display: inline-flex; align-items: center; gap: 3px; }
 .empty-slot{ color: var(--ink-soft); font-weight: 400; }
-
-.warn-badge{
-  border: none; background: none; cursor: pointer;
-  font-size: 14px; padding: 0 2px; line-height: 1;
-}
-.name-chip.has-warn{
-  text-decoration: underline wavy var(--warn) 1.5px;
-  text-underline-offset: 4px;
-}
 
 .absent-note{
   margin: 2px 0 0;
@@ -342,28 +334,6 @@ textarea.board-input{
   font-size: 13px; color: #7A5C16; line-height: 1.7;
 }
 
-.map-row{
-  display: flex; align-items: center; gap: 12px;
-  padding: 8px 0; border-bottom: 1px dashed var(--card-line);
-}
-.map-row:last-child{ border-bottom: none; }
-.map-raw{
-  font-family: 'Jua', sans-serif; font-size: 16px;
-  background: var(--badge-haeseol-bg); color: var(--badge-haeseol-fg);
-  border-radius: 8px; padding: 4px 12px;
-}
-.map-row select{
-  flex: 1; font-family: inherit; font-size: 14.5px;
-  border: 1.5px solid var(--card-line); border-radius: var(--radius-sm);
-  padding: 8px 10px; background: #fff; color: var(--ink);
-}
-
-.warn-summary{
-  font-size: 14.5px; margin: 0 0 14px;
-  color: var(--accent-deep);
-}
-.warn-summary.warn{ color: var(--warn); font-weight: 600; }
-
 .preview-grid{ display: grid; gap: 14px; }
 .preview-card{
   border: 1.5px solid var(--card-line);
@@ -383,7 +353,6 @@ textarea.board-input{
   border: 1.5px solid var(--card-line); border-radius: var(--radius-sm);
   padding: 7px 10px; width: 150px; background: #fff; color: var(--ink);
 }
-.warn-inline{ font-size: 12.5px; color: var(--warn); line-height: 1.5; flex-basis: 100%; }
 
 .tsv-fallback{
   width: 100%; min-height: 120px; margin-top: 12px;

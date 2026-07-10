@@ -1,27 +1,24 @@
 // ============================================================
-// parser.js — 판서 OCR 텍스트 파서
-// (이전 프로젝트 parser.js의 줄 단위 파싱 구조를 스핀오프)
+// parser.js — 판서/정리 텍스트 파서 (검증 없이, 파싱만)
 //
 // 지원 문법:
 //  - 날짜: "6/6" 또는 "1주"(선택한 연·월의 N번째 토요일)
-//  - 포지션 줄: "해설 하윤", "독서 연아/지유", "보편 준서 서준"
-//  - 라벨 없는 줄: 날짜 아래 순서대로 해설(1)→독서(2)→보편(2) 슬롯 채움
+//  - 포지션 줄: "해설 정하윤 베로니카", "독서 김민정 안젤라메르치 / 정서원 첼리나"
+//    → 한 칸에 여러 명이면 "/", "," 로 구분. 이름 안의 띄어쓰기(이름+세례명)는 그대로 유지.
+//  - 라벨 없는 줄: 날짜 아래 등장 순서대로 해설 → 독서 → 보편 한 줄씩 채움
 //  - 수정: "연아->하윤" 또는 "연아→하윤" → 뒤 이름 채택
 //  - 별명 정의: "※마마조이=정준서"
 //  - 결석: "3·4주 하윤/시윤 결석", "6/13 윤서 결석"
+//  - 이름 끝의 "(보류)" 같은 괄호 주석은 자동 제거
 // ============================================================
 
 const POS_LABEL_TO_KEY = { '해설': 'haeseol', '독서': 'dokseo', '보편': 'bopyeon' };
-const SLOT_ORDER = [
-  ['haeseol', 0], ['dokseo', 0], ['dokseo', 1], ['bopyeon', 0], ['bopyeon', 1],
-];
+const POS_ORDER = ['haeseol', 'dokseo', 'bopyeon'];
 
-function parseBoardText(text, year, month, roster){
-  roster = roster || [];
+function parseBoardText(text, year, month){
   const notes = [];
-  const aliases = {};          // 별명 → 본명
-  const absences = {};         // dateKey → [원문 이름]
-  const dateMap = new Map();   // dateKey → entry
+  const aliases = {};        // 별명 → 본명
+  const dateMap = new Map(); // dateKey → entry
 
   const toKey = day => `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 
@@ -42,53 +39,39 @@ function parseBoardText(text, year, month, roster){
 
   function getEntry(key){
     if(!dateMap.has(key)){
-      const e = { dateKey: key, haeseol: [''], dokseo: ['', ''], bopyeon: ['', ''], absent: [] };
-      e._cursor = 0; // 라벨 없는 줄용 슬롯 커서
-      dateMap.set(key, e);
+      dateMap.set(key, { dateKey: key, haeseol: [], dokseo: [], bopyeon: [], absent: [], _cursor: 0 });
     }
     return dateMap.get(key);
   }
 
-  // "A->B" 처리 후 구분자로 이름 분리
-  // roster가 있으면 "이름 세례명"처럼 공백으로 이어진 쌍을 한 사람으로 병합
-  function extractNames(s){
-    const clean = t => t.replace(/[（(][^)）]*[)）]\s*$/, '').trim(); // 끝의 (보류) 등 괄호 주석 제거
-    const arrowLast = t => {
-      const a = t.split(/->|→|=>/);
-      return a.length > 1 ? a[a.length - 1].trim() : t;
-    };
-    const tokens = s.split(/[\/,、+&]|\s+/)
-      .map(t => clean(arrowLast(t.trim())))
-      .filter(t => t && !/^[-–—~·.]+$/.test(t));
-    if(roster.length === 0) return tokens;
+  function cleanName(t){
+    return t.replace(/[（(][^)）]*[)）]\s*$/, '').trim(); // 끝의 (보류) 등 괄호 주석 제거
+  }
 
-    const known = t => {
-      const r = resolveName(t, roster);
-      return r.person !== null || r.ambiguous.length > 0;
-    };
-    const merged = [];
-    for(let i = 0; i < tokens.length; i++){
-      if(known(tokens[i]) && i + 1 < tokens.length && !known(tokens[i + 1])){
-        merged.push(tokens[i] + ' ' + tokens[i + 1]); // 이름 + 세례명 추정
-        i++;
-      } else {
-        merged.push(tokens[i]);
-      }
-    }
-    return merged;
+  // "A->B" 처리 → 뒤 이름 채택, 별명 치환, 괄호 주석 제거
+  function splitNames(s){
+    return s.split(/[\/,、]+/)
+      .map(t => t.trim())
+      .filter(Boolean)
+      .map(t => {
+        const arrow = t.split(/->|→|=>/);
+        const picked = (arrow.length > 1 ? arrow[arrow.length - 1] : t).trim();
+        const named = cleanName(picked);
+        return aliases[named] || named;
+      })
+      .filter(Boolean);
   }
 
   let currentEntry = null;
 
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
   for(const line of lines){
-    // 별명 정의
+    // 별명 정의: ※마마조이=정준서
     let m = line.match(/^[※*＊]?\s*(\S+?)\s*=\s*(\S+)/);
     if(m){ aliases[m[1]] = m[2]; continue; }
 
     // 결석 줄
     if(/결석/.test(line)){
-      // "3주", "3·4주", "3,4주", "1~3주" 모두 지원
       const weekToks = [];
       const weekPattern = /((?:\d\s*[·,~\-]\s*)*\d)\s*주/g;
       for(const wm of line.matchAll(weekPattern)){
@@ -108,10 +91,10 @@ function parseBoardText(text, year, month, roster){
       ].filter(Boolean);
       const nameChunk = line
         .replace(weekPattern, ' ').replace(/(\d{1,2})\s*\/\s*(\d{1,2})/g, ' ')
-        .replace(/결석/g, ' ').replace(/[·,]/g, ' ');
-      const names = extractNames(nameChunk);
+        .replace(/결석/g, ' ');
+      const names = splitNames(nameChunk.replace(/\s+/g, '/'));
       if(keys.length && names.length){
-        keys.forEach(k => { absences[k] = (absences[k] || []).concat(names); });
+        keys.forEach(k => { getEntry(k).absent = getEntry(k).absent.concat(names); });
       } else {
         notes.push(`결석 줄을 해석하지 못했습니다: "${line}"`);
       }
@@ -142,33 +125,18 @@ function parseBoardText(text, year, month, roster){
     const pm = line.match(/^(해설|독서|보편)\s*[:：]?\s*(.*)$/);
     if(pm){
       const key = POS_LABEL_TO_KEY[pm[1]];
-      const names = extractNames(pm[2]);
-      const slots = entry[key];
-      names.slice(0, slots.length).forEach((n, i) => slots[i] = n);
-      if(names.length > slots.length){
-        notes.push(`${entry.dateKey} ${pm[1]}에 이름이 ${names.length}명 — 앞 ${slots.length}명만 사용`);
-      }
-      // 커서를 해당 포지션 뒤로 이동
-      const lastIdx = SLOT_ORDER.findIndex(([k, i]) => k === key && i === slots.length - 1);
-      entry._cursor = Math.max(entry._cursor, lastIdx + 1);
+      entry[key] = entry[key].concat(splitNames(pm[2]));
+      entry._cursor = Math.max(entry._cursor, POS_ORDER.indexOf(key) + 1);
       return;
     }
-    // 라벨 없는 줄 → 커서 순서대로 채움
-    const names = extractNames(line);
-    for(const n of names){
-      if(entry._cursor >= SLOT_ORDER.length){
-        notes.push(`${entry.dateKey}의 슬롯 초과 — '${n}' 무시됨`);
-        break;
-      }
-      const [k, i] = SLOT_ORDER[entry._cursor++];
-      entry[k][i] = n;
+    // 라벨 없는 줄 → 등장 순서대로 다음 포지션 한 줄 전체를 채움
+    if(entry._cursor >= POS_ORDER.length){
+      notes.push(`${entry.dateKey}: 포지션 3개(해설/독서/보편)를 넘는 줄 "${line}"은 무시됨`);
+      return;
     }
+    const key = POS_ORDER[entry._cursor++];
+    entry[key] = entry[key].concat(splitNames(line));
   }
-
-  // 결석을 각 entry에 연결 (배정 없는 날짜의 결석도 entry 생성)
-  Object.entries(absences).forEach(([k, names]) => {
-    getEntry(k).absent = names;
-  });
 
   const entries = [...dateMap.values()]
     .map(e => { const { _cursor, ...rest } = e; return rest; })

@@ -1,12 +1,10 @@
 // ============================================================
-// app.js — 공개 배정표 페이지
+// app.js — 공개 배정표 페이지 (검증 없이 파싱된 내용 그대로 표시)
 // ============================================================
 
 const state = {
-  roster: [],
-  serverSchedule: {},
   assignments: [],
-  months: [],       // ['2026-06', ...]
+  months: [],
   monthIdx: 0,
   demo: false,
 };
@@ -19,19 +17,13 @@ async function init(){
   }
   const statusEl = $('#loadStatus');
   try{
-    const [p, s, a] = await Promise.all([
-      fetchCSV(SHEET_URLS.people, DEMO_PEOPLE_CSV),
-      fetchCSV(SHEET_URLS.servers, DEMO_SERVERS_CSV),
-      fetchCSV(SHEET_URLS.assign, DEMO_ASSIGN_CSV),
-    ]);
-    state.roster = buildRoster(p.rows);
-    state.serverSchedule = buildServerSchedule(s.rows);
+    const a = await fetchCSV(SHEET_URLS.assign, DEMO_ASSIGN_CSV);
     state.assignments = buildAssignments(a.rows);
-    state.demo = p.demo || a.demo;
+    state.demo = a.demo;
 
     state.months = [...new Set(state.assignments.map(e => e.dateKey.slice(0, 7)))].sort();
     if(state.months.length === 0){
-      statusEl.textContent = '배정 탭에 데이터가 없습니다. 시트에 배정을 입력해 주세요.';
+      statusEl.textContent = '배정 데이터가 없습니다. config.js 또는 시트에 배정을 입력해 주세요.';
       return;
     }
     const now = new Date();
@@ -48,8 +40,7 @@ async function init(){
     render();
   } catch(err){
     console.error(err);
-    statusEl.textContent = '시트를 불러오지 못했습니다: ' + err.message +
-      ' — config.js의 URL과 시트 게시 상태를 확인해 주세요.';
+    statusEl.textContent = '배정 데이터를 불러오지 못했습니다: ' + err.message;
   }
 }
 
@@ -69,7 +60,6 @@ function render(){
   const monthEntries = state.assignments.filter(e => e.dateKey.startsWith(monthKey));
 
   monthEntries.forEach(entry => {
-    const v = validateEntry(entry, state.roster, state.serverSchedule);
     const { m: mm, d, weekday } = dateKeyParts(entry.dateKey);
 
     const row = document.createElement('article');
@@ -94,23 +84,23 @@ function render(){
 
       const names = document.createElement('div');
       names.className = 'pos-names';
-      const parts = entry[pos.key]
-        .map((raw, i) => ({ raw: raw.trim(), warns: v[pos.key][i] }))
-        .filter(x => x.raw);
-
-      if(parts.length === 0){
+      const list_ = entry[pos.key];
+      if(!list_ || list_.length === 0){
         names.innerHTML = '<span class="empty-slot">미정</span>';
       } else {
-        parts.forEach((x, i) => {
+        list_.forEach((name, i) => {
           if(i > 0) names.appendChild(sep());
-          names.appendChild(nameSpan(x.raw, x.warns));
+          const span = document.createElement('span');
+          span.className = 'name-chip';
+          span.textContent = name;
+          names.appendChild(span);
         });
       }
       line.appendChild(names);
       posWrap.appendChild(line);
     });
 
-    if(entry.absent.length){
+    if(entry.absent && entry.absent.length){
       const ab = document.createElement('p');
       ab.className = 'absent-note';
       ab.textContent = `결석 예정: ${entry.absent.join(', ')}`;
@@ -124,25 +114,6 @@ function render(){
   if(monthEntries.length === 0){
     list.innerHTML = '<p class="empty-hint">이 달의 배정이 아직 없어요.</p>';
   }
-}
-
-function nameSpan(raw, warns){
-  const { person } = resolveName(raw, state.roster);
-  const span = document.createElement('span');
-  span.className = 'name-chip';
-  span.textContent = person ? person.display : raw;
-  if(warns.length){
-    span.classList.add('has-warn');
-    const w = document.createElement('button');
-    w.className = 'warn-badge';
-    w.type = 'button';
-    w.textContent = '⚠️';
-    w.setAttribute('aria-label', '배정 경고 보기');
-    w.title = warns.join('\n');
-    w.addEventListener('click', () => alert(warns.join('\n')));
-    span.appendChild(w);
-  }
-  return span;
 }
 
 function sep(){
