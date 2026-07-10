@@ -51,7 +51,6 @@ function render(){
   document.body.dataset.season = season;
 
   $('#ribbonText').textContent = `일시 : ${y}년 ${m}월`;
-  $('#seasonBadge').textContent = `${SEASON_META[season].emoji} ${SEASON_META[season].label}`;
   $('#prevMonth').disabled = state.monthIdx <= 0;
   $('#nextMonth').disabled = state.monthIdx >= state.months.length - 1;
 
@@ -124,8 +123,11 @@ function sep(){
 }
 
 // ---------- 이미지로 저장 ----------
-// 화면에 보이는 poster-capture 그대로를 캡처합니다 (배경은 CSS로 이미 고정 부착되어 있어
-// 다운로드 시점에 별도로 다시 그리지 않습니다).
+// 화면(모바일 폭)은 그대로 두고, 캡처에만 쓰이는 보이지 않는 복제본을
+// 참고 포스터 비율에 맞춰 더 넓게 렌더링합니다 (이름+세례명이 한 줄에 들어가도록).
+// 실제 화면의 DOM은 전혀 건드리지 않으므로 깜빡임·불일치가 없습니다.
+const EXPORT_WIDTH = 720;
+
 async function downloadImage(){
   const btn = $('#downloadImgBtn');
   if(typeof html2canvas === 'undefined'){
@@ -139,7 +141,18 @@ async function downloadImage(){
 
   try{
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
-    const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#FAF6E9', useCORS: true });
+    const canvas = await html2canvas(target, {
+      scale: 2,
+      backgroundColor: '#FAF6E9',
+      useCORS: true,
+      windowWidth: EXPORT_WIDTH + 80,
+      onclone: (clonedDoc) => {
+        const page = clonedDoc.querySelector('.page');
+        if(page) page.style.maxWidth = EXPORT_WIDTH + 'px';
+        const el = clonedDoc.getElementById('posterCapture');
+        if(el) el.style.width = EXPORT_WIDTH + 'px';
+      },
+    });
     const monthKey = state.months[state.monthIdx] || '배정표';
     const link = document.createElement('a');
     link.download = `전례부배정표_${monthKey.replace('-', '년')}월.png`;
