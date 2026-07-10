@@ -63,10 +63,10 @@ body.img-bg::before{
   background-position: center;
   background-size: cover;
 }
-body.img-bg[data-season="spring"]::before{ background-image: url('../assets/bg-spring.webp'); }
-body.img-bg[data-season="summer"]::before{ background-image: url('../assets/bg-summer.webp'); }
-body.img-bg[data-season="autumn"]::before{ background-image: url('../assets/bg-autumn.webp'); }
-body.img-bg[data-season="winter"]::before{ background-image: url('../assets/bg-winter.webp'); }
+body.img-bg[data-season="spring"]::before{ background-image: url('bg-spring.webp'); }
+body.img-bg[data-season="summer"]::before{ background-image: url('bg-summer.webp'); }
+body.img-bg[data-season="autumn"]::before{ background-image: url('bg-autumn.webp'); }
+body.img-bg[data-season="winter"]::before{ background-image: url('bg-winter.webp'); }
 
 *{ box-sizing: border-box; }
 html, body{ margin: 0; padding: 0; }
@@ -232,6 +232,19 @@ body{
   margin: 2px 0 0;
   font-size: 13px;
   color: var(--warn);
+}
+
+/* ---------- 하단 공지 ---------- */
+.notice-card{
+  margin: 18px 0 0;
+  background: color-mix(in srgb, var(--deco) 22%, var(--card));
+  border: 1.5px solid var(--deco);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--accent-deep);
+  text-align: center;
 }
 
 /* ---------- 푸터 메시지 ---------- */

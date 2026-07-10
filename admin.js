@@ -72,7 +72,7 @@ function runParse(){
     $('#parseStatus').textContent = '판서 텍스트를 붙여넣어 주세요.';
     return;
   }
-  const { entries, aliases, notes } = parseBoardText(text, year, month);
+  const { entries, aliases, notes } = parseBoardText(text, year, month, adm.roster);
   adm.entries = entries;
   adm.parsedAliases = aliases;
 
@@ -230,6 +230,26 @@ function copyForSheet(){
   });
 }
 
+// config.js의 DEMO_ASSIGN_CSV에 붙여넣을 CSV 행 복사 (시트 미연동 임시 운용용)
+function copyForConfig(){
+  const entries = toSheetEntries();
+  const lines = entries.map(e => [
+    e.dateKey,
+    e.haeseol[0] || '',
+    e.dokseo[0] || '', e.dokseo[1] || '',
+    e.bopyeon[0] || '', e.bopyeon[1] || '',
+    e.absent.join('/'), // 쉼표 대신 /로 구분 (CSV 열 깨짐 방지)
+  ].join(','));
+  const csv = lines.join('\n');
+  navigator.clipboard.writeText(csv).then(() => {
+    toast('복사 완료 — config.js의 DEMO_ASSIGN_CSV 헤더 아래에 붙여넣으세요.');
+  }).catch(() => {
+    $('#tsvFallback').value = csv;
+    $('#tsvFallback').classList.remove('hidden');
+    toast('자동 복사가 막혀 있어 아래 상자에서 직접 복사해 주세요.');
+  });
+}
+
 function toast(msg){
   const t = $('#toast');
   t.textContent = msg;
@@ -250,5 +270,6 @@ $('#clearBtn').addEventListener('click', () => {
   $('#parseStatus').textContent = '';
 });
 $('#copySheetBtn').addEventListener('click', copyForSheet);
+$('#copyConfigBtn').addEventListener('click', copyForConfig);
 
 document.addEventListener('DOMContentLoaded', init);

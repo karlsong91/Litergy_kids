@@ -16,7 +16,8 @@ const SLOT_ORDER = [
   ['haeseol', 0], ['dokseo', 0], ['dokseo', 1], ['bopyeon', 0], ['bopyeon', 1],
 ];
 
-function parseBoardText(text, year, month){
+function parseBoardText(text, year, month, roster){
+  roster = roster || [];
   const notes = [];
   const aliases = {};          // 별명 → 본명
   const absences = {};         // dateKey → [원문 이름]
@@ -49,15 +50,32 @@ function parseBoardText(text, year, month){
   }
 
   // "A->B" 처리 후 구분자로 이름 분리
+  // roster가 있으면 "이름 세례명"처럼 공백으로 이어진 쌍을 한 사람으로 병합
   function extractNames(s){
-    return s.split(/[\/,、+&]|\s+/)
-      .map(t => t.trim())
-      .filter(Boolean)
-      .map(t => {
-        const arrow = t.split(/->|→|=>/);
-        return arrow.length > 1 ? arrow[arrow.length - 1].trim() : t;
-      })
+    const clean = t => t.replace(/[（(][^)）]*[)）]\s*$/, '').trim(); // 끝의 (보류) 등 괄호 주석 제거
+    const arrowLast = t => {
+      const a = t.split(/->|→|=>/);
+      return a.length > 1 ? a[a.length - 1].trim() : t;
+    };
+    const tokens = s.split(/[\/,、+&]|\s+/)
+      .map(t => clean(arrowLast(t.trim())))
       .filter(t => t && !/^[-–—~·.]+$/.test(t));
+    if(roster.length === 0) return tokens;
+
+    const known = t => {
+      const r = resolveName(t, roster);
+      return r.person !== null || r.ambiguous.length > 0;
+    };
+    const merged = [];
+    for(let i = 0; i < tokens.length; i++){
+      if(known(tokens[i]) && i + 1 < tokens.length && !known(tokens[i + 1])){
+        merged.push(tokens[i] + ' ' + tokens[i + 1]); // 이름 + 세례명 추정
+        i++;
+      } else {
+        merged.push(tokens[i]);
+      }
+    }
+    return merged;
   }
 
   let currentEntry = null;

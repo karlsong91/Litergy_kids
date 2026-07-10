@@ -41,6 +41,10 @@ async function init(){
 
     statusEl.textContent = '';
     $('#demoBanner').classList.toggle('hidden', !state.demo);
+    if(typeof SITE_NOTICE !== 'undefined' && SITE_NOTICE.trim()){
+      $('#noticeCard').textContent = '📢 ' + SITE_NOTICE;
+      $('#noticeCard').classList.remove('hidden');
+    }
     render();
   } catch(err){
     console.error(err);
