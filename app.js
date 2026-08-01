@@ -15,6 +15,7 @@ async function init(){
   if(typeof USE_IMAGE_BG !== 'undefined' && USE_IMAGE_BG){
     document.body.classList.add('img-bg');
   }
+  initNotice();
   const statusEl = $('#loadStatus');
   try{
     const a = await fetchCSV(SHEET_URLS.assign, DEMO_ASSIGN_CSV);
@@ -33,10 +34,6 @@ async function init(){
 
     statusEl.textContent = '';
     $('#demoBanner').classList.toggle('hidden', !state.demo);
-    if(typeof SITE_NOTICE !== 'undefined' && SITE_NOTICE.trim()){
-      $('#noticeCard').textContent = '📢 ' + SITE_NOTICE;
-      $('#noticeCard').classList.remove('hidden');
-    }
     render();
   } catch(err){
     console.error(err);
@@ -120,6 +117,63 @@ function sep(){
   s.className = 'name-sep';
   s.textContent = '/';
   return s;
+}
+
+// ---------- 추가 공지 (토글이 켜져 있을 때만 배정표에 반영) ----------
+// 토글·입력창은 캡처 범위(#posterCapture) 밖에 있으므로
+// 저장되는 이미지에는 공지 내용만 들어가고 조작 UI는 찍히지 않습니다.
+const NOTICE_KEY = 'liturgy_notice_v1';
+
+function initNotice(){
+  const toggle = $('#noticeToggle');
+  const input = $('#noticeInput');
+
+  // 직전 입력 복원 (이 기기의 브라우저에만 저장됨)
+  try{
+    const saved = JSON.parse(localStorage.getItem(NOTICE_KEY) || '{}');
+    if(typeof saved.text === 'string') input.value = saved.text;
+    toggle.checked = saved.on === true;
+  } catch(err){ /* 저장값이 없거나 읽을 수 없으면 빈 상태로 시작 */ }
+
+  // 상용구 버튼 (config.js의 NOTICE_PRESETS)
+  const presets = (typeof NOTICE_PRESETS !== 'undefined' && Array.isArray(NOTICE_PRESETS))
+    ? NOTICE_PRESETS : [];
+  const presetWrap = $('#noticePresets');
+  presets.forEach(p => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'preset-chip';
+    chip.textContent = '+ ' + p.label;
+    chip.addEventListener('click', () => {
+      const cur = input.value.trim();
+      if(!cur.includes(p.text)){
+        input.value = cur ? cur + '\n' + p.text : p.text;
+      }
+      applyNotice();
+      input.focus();
+    });
+    presetWrap.appendChild(chip);
+  });
+  presetWrap.classList.toggle('hidden', presets.length === 0);
+
+  toggle.addEventListener('change', applyNotice);
+  input.addEventListener('input', applyNotice);
+  applyNotice();
+}
+
+function applyNotice(){
+  const toggle = $('#noticeToggle');
+  const input = $('#noticeInput');
+  const card = $('#noticeCard');
+  const text = toggle.checked ? input.value.trim() : '';
+
+  card.textContent = text ? '📢 ' + text : '';
+  card.classList.toggle('hidden', !text);          // 내용이 없으면 여백까지 사라짐
+  $('#noticeEdit').classList.toggle('hidden', !toggle.checked);
+
+  try{
+    localStorage.setItem(NOTICE_KEY, JSON.stringify({ on: toggle.checked, text: input.value }));
+  } catch(err){ /* 저장이 막힌 환경(사생활 보호 모드 등)에서는 건너뜀 */ }
 }
 
 // ---------- 이미지로 저장 ----------

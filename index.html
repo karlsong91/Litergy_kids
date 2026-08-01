@@ -78,6 +78,21 @@
     </div>
 
   </div>
+  <!-- ↑ 여기까지가 이미지로 저장되는 범위입니다 -->
+
+  <!-- 추가 공지: 캡처 범위 밖이라 이 조작 부분은 이미지에 찍히지 않습니다 -->
+  <section class="notice-control">
+    <label class="notice-toggle">
+      <input type="checkbox" id="noticeToggle">
+      <span>추가 공지 넣기</span>
+    </label>
+    <div class="notice-edit hidden" id="noticeEdit">
+      <div class="notice-presets hidden" id="noticePresets"></div>
+      <textarea id="noticeInput" rows="3"
+        placeholder="배정표 아래에 넣을 공지를 입력하세요. 줄바꿈도 그대로 반영됩니다."></textarea>
+      <p class="notice-hint">입력한 내용은 이 기기에만 저장됩니다. 토글을 끄면 배정표에서 바로 사라집니다.</p>
+    </div>
+  </section>
 
   <a class="admin-link" href="admin.html">⚙ 배정 입력 (관리자)</a>
 </div>

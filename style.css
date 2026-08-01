@@ -249,7 +249,44 @@ body.img-bg[data-season="winter"] .poster-capture{ background-image: url('bg-win
   line-height: 1.6;
   color: var(--accent-deep);
   text-align: center;
+  white-space: pre-line;   /* 입력창의 줄바꿈을 그대로 유지 */
 }
+
+/* ---------- 추가 공지 입력 (캡처 범위 밖 · 이미지에 찍히지 않음) ---------- */
+.notice-control{
+  margin-top: 14px;
+  background: var(--card);
+  border: 1.5px solid var(--card-line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.notice-toggle{
+  display: flex; align-items: center; gap: 9px;
+  font-size: 14.5px; color: var(--ink-soft); cursor: pointer;
+}
+.notice-toggle input{
+  width: 17px; height: 17px;
+  accent-color: var(--accent);
+  cursor: pointer; flex: 0 0 auto;
+}
+.notice-edit{ margin-top: 11px; }
+.notice-presets{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+.preset-chip{
+  font-family: inherit; font-size: 12.5px;
+  border: 1.5px solid var(--card-line);
+  background: #fff; color: var(--ink-soft);
+  border-radius: 999px; padding: 5px 12px; cursor: pointer;
+}
+.preset-chip:hover{ border-color: var(--accent); color: var(--accent-deep); }
+#noticeInput{
+  width: 100%;
+  font-family: inherit; font-size: 14.5px; line-height: 1.65;
+  border: 1.5px solid var(--card-line);
+  border-radius: var(--radius-sm);
+  padding: 10px 11px; background: #fff; color: var(--ink);
+  resize: vertical;
+}
+.notice-hint{ margin: 7px 0 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
 
 /* ---------- 푸터 메시지 ---------- */
 .footer-card{
