@@ -64,7 +64,7 @@ body{
 }
 
 .page{
-  max-width: 640px;
+  max-width: 580px;   /* app.js의 EXPORT_WIDTH와 같은 값 유지 */
   margin: 0 auto;
   padding: 28px 16px 48px;
   position: relative;
@@ -186,7 +186,7 @@ body.img-bg[data-season="winter"] .poster-capture{ background-image: url('bg-win
 .day-row:last-child{ border-bottom: none; }
 
 .day-date{
-  flex: 0 0 96px;
+  flex: 0 0 104px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px;
   background: var(--tint);

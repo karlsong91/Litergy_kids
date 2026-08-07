@@ -182,7 +182,9 @@ function applyNotice(){
 // 화면(모바일 폭)은 그대로 두고, 캡처에만 쓰이는 보이지 않는 복제본을
 // 참고 포스터 비율에 맞춰 더 넓게 렌더링합니다 (이름+세례명이 한 줄에 들어가도록).
 // 실제 화면의 DOM은 전혀 건드리지 않으므로 깜빡임·불일치가 없습니다.
-const EXPORT_WIDTH = 720;
+// 내보내기 가로 폭. 화면(.page max-width)과 같은 값이라 보이는 그대로 저장됩니다.
+// 이름이 길어 줄바꿈되면 이 값과 style.css의 .page max-width를 함께 키우세요.
+const EXPORT_WIDTH = 580;
 
 async function downloadImage(){
   const btn = $('#downloadImgBtn');
