@@ -19,21 +19,30 @@ async function init(){
   const statusEl = $('#loadStatus');
   try{
     const a = await fetchCSV(SHEET_URLS.assign, DEMO_ASSIGN_CSV);
-    state.assignments = buildAssignments(a.rows);
+    let list = buildAssignments(a.rows);
     state.demo = a.demo;
+
+    // 관리자 페이지에서 입력한 배정이 있으면 합칩니다 (같은 날짜는 입력한 쪽 우선)
+    state.local = loadLocalAssignments();
+    if(state.local) list = mergeAssignments(list, state.local.entries);
+    state.assignments = list;
 
     state.months = [...new Set(state.assignments.map(e => e.dateKey.slice(0, 7)))].sort();
     if(state.months.length === 0){
-      statusEl.textContent = '배정 데이터가 없습니다. config.js 또는 시트에 배정을 입력해 주세요.';
+      statusEl.textContent = '배정 데이터가 없습니다. 관리자 페이지에서 배정을 입력해 주세요.';
       return;
     }
+
+    // 방금 입력한 달 → 이번 달 → 마지막 달 순으로 펼칩니다
     const now = new Date();
     const nowKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    const idx = state.months.indexOf(nowKey);
+    let idx = state.local ? state.months.indexOf(state.local.focusMonth) : -1;
+    if(idx < 0) idx = state.months.indexOf(nowKey);
     state.monthIdx = idx >= 0 ? idx : state.months.length - 1;
 
     statusEl.textContent = '';
-    $('#demoBanner').classList.toggle('hidden', !state.demo);
+    $('#demoBanner').classList.toggle('hidden', !state.demo || !!state.local);
+    $('#localBanner').classList.toggle('hidden', !state.local);
     render();
   } catch(err){
     console.error(err);
@@ -95,13 +104,6 @@ function render(){
       line.appendChild(names);
       posWrap.appendChild(line);
     });
-
-    if(entry.absent && entry.absent.length){
-      const ab = document.createElement('p');
-      ab.className = 'absent-note';
-      ab.textContent = `결석 예정: ${entry.absent.join(', ')}`;
-      posWrap.appendChild(ab);
-    }
 
     row.appendChild(posWrap);
     list.appendChild(row);
@@ -222,6 +224,12 @@ async function downloadImage(){
 }
 
 $('#downloadImgBtn').addEventListener('click', downloadImage);
+
+$('#clearLocalBtn').addEventListener('click', () => {
+  if(!confirm('관리자 페이지에서 입력한 배정을 지울까요? 이 기기에서만 지워집니다.')) return;
+  clearLocalAssignments();
+  location.reload();
+});
 
 $('#prevMonth').addEventListener('click', () => { state.monthIdx--; render(); });
 $('#nextMonth').addEventListener('click', () => { state.monthIdx++; render(); });

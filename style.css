@@ -15,7 +15,6 @@
   --badge-dokseo-bg: #E4EAF7;  --badge-dokseo-fg: #3B5AA6;
   --badge-bopyeon-bg: #ECF2DC; --badge-bopyeon-fg: #5F7A34;
 
-  --warn: #C0522A;
   --radius: 18px;
   --radius-sm: 10px;
   font-size: 16px;
@@ -220,7 +219,6 @@ body.img-bg[data-season="winter"] .poster-capture{ background-image: url('bg-win
 .pos-haeseol{ background: var(--badge-haeseol-bg); color: var(--badge-haeseol-fg); }
 .pos-dokseo{ background: var(--badge-dokseo-bg); color: var(--badge-dokseo-fg); }
 .pos-bopyeon{ background: var(--badge-bopyeon-bg); color: var(--badge-bopyeon-fg); }
-.pos-absent{ background: #F1E7DC; color: #8A6D4E; }
 
 .pos-names{
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
@@ -231,12 +229,6 @@ body.img-bg[data-season="winter"] .poster-capture{ background-image: url('bg-win
 .name-sep{ color: var(--card-line); }
 .name-chip{ display: inline-flex; align-items: center; gap: 3px; }
 .empty-slot{ color: var(--ink-soft); font-weight: 400; }
-
-.absent-note{
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--warn);
-}
 
 /* ---------- 하단 공지 ---------- */
 .notice-card{
@@ -322,6 +314,25 @@ body.img-bg[data-season="winter"] .poster-capture{ background-image: url('bg-win
   font-size: 13.5px; text-align: center;
   padding: 9px 12px; margin-bottom: 16px;
 }
+.local-banner{
+  background: var(--tint);
+  border: 1.5px solid var(--deco);
+  color: var(--accent-deep);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px; line-height: 1.6;
+  padding: 10px 12px; margin-bottom: 16px;
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: center; gap: 8px; text-align: center;
+}
+.local-banner button{
+  font-family: inherit; font-size: 12.5px;
+  border: 1.5px solid var(--deco);
+  background: #fff; color: var(--ink-soft);
+  border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  white-space: nowrap;
+}
+.local-banner button:hover{ border-color: var(--accent); color: var(--accent-deep); }
+
 .hidden{ display: none !important; }
 .empty-hint{ text-align: center; color: var(--ink-soft); padding: 26px 12px; }
 

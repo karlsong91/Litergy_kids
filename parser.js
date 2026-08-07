@@ -8,7 +8,6 @@
 //  - 라벨 없는 줄: 날짜 아래 등장 순서대로 해설 → 독서 → 보편 한 줄씩 채움
 //  - 수정: "연아->하윤" 또는 "연아→하윤" → 뒤 이름 채택
 //  - 별명 정의: "※마마조이=정준서"
-//  - 결석: "3·4주 하윤/시윤 결석", "6/13 윤서 결석"
 //  - 이름 끝의 "(보류)" 같은 괄호 주석은 자동 제거
 // ============================================================
 
@@ -39,7 +38,7 @@ function parseBoardText(text, year, month){
 
   function getEntry(key){
     if(!dateMap.has(key)){
-      dateMap.set(key, { dateKey: key, haeseol: [], dokseo: [], bopyeon: [], absent: [], _cursor: 0 });
+      dateMap.set(key, { dateKey: key, haeseol: [], dokseo: [], bopyeon: [], _cursor: 0 });
     }
     return dateMap.get(key);
   }
@@ -70,34 +69,9 @@ function parseBoardText(text, year, month){
     let m = line.match(/^[※*＊]?\s*(\S+?)\s*=\s*(\S+)/);
     if(m){ aliases[m[1]] = m[2]; continue; }
 
-    // 결석 줄
+    // 결석 줄은 배정표에 반영하지 않으므로 건너뜁니다
     if(/결석/.test(line)){
-      const weekToks = [];
-      const weekPattern = /((?:\d\s*[·,~\-]\s*)*\d)\s*주/g;
-      for(const wm of line.matchAll(weekPattern)){
-        const chunk = wm[1];
-        if(/[~\-]/.test(chunk)){
-          const nums = chunk.match(/\d/g).map(Number);
-          for(let n = Math.min(...nums); n <= Math.max(...nums); n++) weekToks.push(n);
-        } else {
-          chunk.match(/\d/g).forEach(n => weekToks.push(+n));
-        }
-      }
-      const dateToks = [...line.matchAll(/(\d{1,2})\s*\/\s*(\d{1,2})/g)]
-        .map(x => `${year}-${String(+x[1]).padStart(2,'0')}-${String(+x[2]).padStart(2,'0')}`);
-      const keys = [
-        ...weekToks.map(n => { const d = nthSaturday(year, month, n); return d ? toKey(d) : null; }),
-        ...dateToks,
-      ].filter(Boolean);
-      const nameChunk = line
-        .replace(weekPattern, ' ').replace(/(\d{1,2})\s*\/\s*(\d{1,2})/g, ' ')
-        .replace(/결석/g, ' ');
-      const names = splitNames(nameChunk.replace(/\s+/g, '/'));
-      if(keys.length && names.length){
-        keys.forEach(k => { getEntry(k).absent = getEntry(k).absent.concat(names); });
-      } else {
-        notes.push(`결석 줄을 해석하지 못했습니다: "${line}"`);
-      }
+      notes.push(`결석 줄은 더 이상 반영하지 않습니다: "${line}"`);
       continue;
     }
 

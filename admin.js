@@ -73,24 +73,26 @@ function renderPreview(){
       card.appendChild(line);
     });
 
-    const absentLine = document.createElement('div');
-    absentLine.className = 'preview-line';
-    const absentBadge = document.createElement('span');
-    absentBadge.className = 'pos-badge pos-absent';
-    absentBadge.textContent = '결석';
-    const absentInput = document.createElement('input');
-    absentInput.type = 'text';
-    absentInput.value = entry.absent.join(' / ');
-    absentInput.placeholder = '없으면 비워두세요';
-    absentInput.addEventListener('change', () => {
-      adm.entries[ei].absent = absentInput.value.split('/').map(s => s.trim()).filter(Boolean);
-    });
-    absentLine.appendChild(absentBadge);
-    absentLine.appendChild(absentInput);
-    card.appendChild(absentLine);
-
     wrap.appendChild(card);
   });
+}
+
+// ---------- 배정표에 바로 반영 ----------
+function applyToPoster(){
+  if(!adm.entries.length){
+    toast('먼저 텍스트를 분석해 주세요.');
+    return;
+  }
+  const year = parseInt($('#yearInput').value, 10);
+  const month = parseInt($('#monthInput').value, 10);
+  const focusMonth = `${year}-${String(month).padStart(2, '0')}`;
+  try{
+    saveLocalAssignments(adm.entries, focusMonth);
+  } catch(err){
+    toast('저장하지 못했습니다. 사생활 보호 모드라면 일반 창에서 다시 시도해 주세요.');
+    return;
+  }
+  location.href = 'index.html';
 }
 
 // ---------- 시트/설정 파일용 복사 ----------
@@ -100,7 +102,6 @@ function rowOf(e, sep){
     e.haeseol.join('/'),
     e.dokseo.join('/'),
     e.bopyeon.join('/'),
-    e.absent.join('/'),
   ].join(sep);
 }
 
@@ -143,6 +144,7 @@ $('#clearBtn').addEventListener('click', () => {
   $('#resultSection').classList.add('hidden');
   $('#parseStatus').textContent = '';
 });
+$('#applyBtn').addEventListener('click', applyToPoster);
 $('#copySheetBtn').addEventListener('click', copyForSheet);
 $('#copyConfigBtn').addEventListener('click', copyForConfig);
 

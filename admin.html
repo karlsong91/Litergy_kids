@@ -45,7 +45,7 @@
     <p class="hint">
       칠판 사진에서 아이폰 라이브 텍스트/구글 렌즈로 복사한 텍스트, 또는 직접 정리한 텍스트를 붙여넣으세요.<br>
       · 날짜는 <b>6/6</b> 또는 <b>1주</b> 형식 · 한 칸에 여러 명은 <b>/</b> 로 구분 ·
-      수정은 <b>연아-&gt;하윤</b> (뒤 이름 채택) · 별명은 <b>※마마조이=정준서</b> · 결석은 <b>3·4주 하윤 결석</b>
+      수정은 <b>연아-&gt;하윤</b> (뒤 이름 채택) · 별명은 <b>※마마조이=정준서</b>
     </p>
     <textarea id="boardInput" class="board-input" placeholder="예시)
 7/4
@@ -76,12 +76,24 @@
     </section>
 
     <section class="panel">
-      <h3>4. 복사해서 반영하기</h3>
+      <h3>4. 배정표에 반영하기</h3>
       <p class="hint">
-        열 순서: 날짜 · 해설 · 독서 · 보편 · 결석 (한 칸에 여러 명은 / 로 구분)
+        위 내용을 그대로 배정표 화면에 띄웁니다. 파일을 고치거나 올릴 필요 없이 바로 보이고,
+        그 화면에서 이미지로 저장하면 됩니다. 저장 위치는 <b>이 기기의 브라우저</b>입니다.
       </p>
       <div class="field-row">
-        <button class="btn btn-primary" id="copySheetBtn" type="button">시트용 표 복사 (탭 구분)</button>
+        <button class="btn btn-primary" id="applyBtn" type="button">배정표에 반영하고 열기</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>5. 다른 곳에 옮겨 적기 (선택)</h3>
+      <p class="hint">
+        여러 사람이 같이 보거나 기기를 바꿔도 남기려면 시트나 config.js에 옮겨 두세요.<br>
+        열 순서: 날짜 · 해설 · 독서 · 보편 (한 칸에 여러 명은 / 로 구분)
+      </p>
+      <div class="field-row">
+        <button class="btn btn-ghost" id="copySheetBtn" type="button">시트용 표 복사 (탭 구분)</button>
         <button class="btn btn-ghost" id="copyConfigBtn" type="button">config.js용 복사 (쉼표 구분)</button>
       </div>
       <p class="hint" style="margin-top:10px;">

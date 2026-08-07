@@ -37,12 +37,12 @@ async function fetchCSV(url, demoFallback){
 }
 
 // ---------- 배정 ----------
-// 행: 날짜,해설,독서,보편,결석  (한 칸에 여러 명이면 "/" 구분)
+// 행: 날짜,해설,독서,보편  (한 칸에 여러 명이면 "/" 구분)
+// 예전 형식에 "결석" 열이 남아 있어도 무시하고 읽습니다.
 function buildAssignments(rows){
   const header = rows[0].map(h => h.trim());
   const col = name => header.indexOf(name);
   const iDate = col('날짜');
-  const iAbsent = col('결석');
   const posCol = {};
   POSITIONS.forEach(p => posCol[p.key] = col(p.label));
 
@@ -54,11 +54,59 @@ function buildAssignments(rows){
       const raw = posCol[p.key] >= 0 ? (r[posCol[p.key]] || '').trim() : '';
       entry[p.key] = raw ? raw.split('/').map(s => s.trim()).filter(Boolean) : [];
     });
-    entry.absent = iAbsent >= 0
-      ? (r[iAbsent] || '').split('/').map(s => s.trim()).filter(Boolean)
-      : [];
     return entry;
   }).filter(Boolean).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+}
+
+// ============================================================
+// 관리자 페이지에서 입력한 배정 (이 기기의 브라우저에만 저장)
+// 시트 연동 전까지, config.js를 고치지 않고 바로 배정표에 반영하기 위한 통로입니다.
+// ============================================================
+const LOCAL_ASSIGN_KEY = 'liturgy_assign_v1';
+
+function saveLocalAssignments(entries, focusMonth){
+  const payload = {
+    v: 1,
+    focusMonth: focusMonth || '',
+    savedAt: new Date().toISOString(),
+    entries: entries,
+  };
+  localStorage.setItem(LOCAL_ASSIGN_KEY, JSON.stringify(payload));
+  return payload;
+}
+
+function loadLocalAssignments(){
+  try{
+    const raw = localStorage.getItem(LOCAL_ASSIGN_KEY);
+    if(!raw) return null;
+    const p = JSON.parse(raw);
+    if(!p || !Array.isArray(p.entries) || p.entries.length === 0) return null;
+
+    // 형태가 어긋난 값이 섞여 있어도 화면이 깨지지 않도록 정리
+    p.entries = p.entries
+      .filter(e => e && typeof e.dateKey === 'string')
+      .map(e => {
+        const out = { dateKey: e.dateKey };
+        POSITIONS.forEach(pos => {
+          out[pos.key] = Array.isArray(e[pos.key]) ? e[pos.key] : [];
+        });
+        return out;
+      });
+    return p.entries.length ? p : null;
+  } catch(err){
+    return null;
+  }
+}
+
+function clearLocalAssignments(){
+  try{ localStorage.removeItem(LOCAL_ASSIGN_KEY); } catch(err){ /* 무시 */ }
+}
+
+// 같은 날짜가 겹치면 관리자 페이지에서 입력한 쪽을 씁니다.
+function mergeAssignments(base, local){
+  const map = new Map(base.map(e => [e.dateKey, e]));
+  local.forEach(e => map.set(e.dateKey, e));
+  return [...map.values()].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 }
 
 // ---------- 날짜 유틸 ----------
