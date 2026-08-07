@@ -184,7 +184,7 @@ function applyNotice(){
 // 실제 화면의 DOM은 전혀 건드리지 않으므로 깜빡임·불일치가 없습니다.
 // 내보내기 가로 폭. 화면(.page max-width)과 같은 값이라 보이는 그대로 저장됩니다.
 // 이름이 길어 줄바꿈되면 이 값과 style.css의 .page max-width를 함께 키우세요.
-const EXPORT_WIDTH = 580;
+const EXPORT_WIDTH = 530;
 
 async function downloadImage(){
   const btn = $('#downloadImgBtn');

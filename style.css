@@ -64,7 +64,7 @@ body{
 }
 
 .page{
-  max-width: 580px;   /* app.js의 EXPORT_WIDTH와 같은 값 유지 */
+  max-width: 530px;   /* app.js의 EXPORT_WIDTH와 같은 값 유지 */
   margin: 0 auto;
   padding: 28px 16px 48px;
   position: relative;
@@ -186,7 +186,7 @@ body.img-bg[data-season="winter"] .poster-capture{ background-image: url('bg-win
 .day-row:last-child{ border-bottom: none; }
 
 .day-date{
-  flex: 0 0 104px;
+  flex: 0 0 108px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px;
   background: var(--tint);
@@ -437,7 +437,7 @@ textarea.board-input{
   .poster-head .top-line{ font-size: 21px; }
   .poster-head .main-line{ font-size: 31px; }
   .branch{ width: 60px; height: 60px; }
-  .day-date{ flex-basis: 76px; }
+  .day-date{ flex-basis: 92px; }
   .day-num{ font-size: 22px; }
   .pos-names{ font-size: 15px; }
   .preview-line input{ width: 128px; }
